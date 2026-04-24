@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<!-- saved from url=(0087)file:///C:/Users/tecga/OneDrive/Desktop/%D9%85%D8%B4%D8%B1%D9%88%D8%B9TODOLIST/lod.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learn JavaScript</title>
+ 
+    <style>
+      body {
+        font-family: Arial, Helvetica, sans-serif;
+        background-color: rgb(140, 205, 245);
+      }
+      .container {
+        width: 500px;
+        margin: 20px auto;
+      }
+      .form {
+        background-color: #eee;
+        border-radius: 6px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+      }
+      .input {
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        flex: 1;
+      }
+      .input:focus {
+        outline: none;
+      }
+      .add {
+        border: none;
+        background-color: #36a2f4;
+        color: white;
+        padding: 10px;
+        border-radius: 6px;
+        margin-left: 10px;
+        cursor: pointer;
+      }
+      .tasks {
+        background-color: #eee;
+        margin-top: 20px;
+        border-radius: 6px;
+        padding: 20px;
+      }
+      .tasks .task {
+        background-color: white;
+        padding: 10px;
+        border-radius: 6px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: 0.3s;
+        cursor: pointer;
+        border: 1px solid #ccc;
+      }
+      .tasks .task:not(:last-child) {
+        margin-bottom: 15px;
+      }
+      .tasks .task:hover {
+        background-color: #f7f7f7;
+      }
+      .tasks .task.done {
+        opacity: 0.5;
+      }
+      .tasks .task span {
+        font-weight: bold;
+        font-size: 10px;
+        background-color: rgb(0, 204, 255);
+        color: white;
+        padding: 2px 6px;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+    </style>
+  <style type="text/css" id="operaUserStyle"></style></head>
+  
+  <body>
+    <div class="container">
+      <div class="form">
+        <input type="text" class="input">
+        <input type="submit" class="add" value="Add Task">
+      </div>
+      <div class="tasks"><div class="task done" data-id="1776037332374">ggg<span class="del">Delete</span></div><div class="task done" data-id="1776037338966">jjkgo<span class="del">Delete</span></div><div class="task done" data-id="1776038002825">kkkk<span class="del">Delete</span></div></div>
+    </div>
+
+  
+  <script>
+    let input=document.querySelector(".input");
+    let submit=document.querySelector(".add");
+    let tasksDiv=document.querySelector(".tasks");
+
+    let arrayOfTasks=[];
+if(localStorage.getItem("tasks")){
+    arrayOfTasks=JSON.parse(localStorage.getItem("tasks"));
+
+}
+
+    getDataFromLocalStorage();
+
+
+
+    submit.onclick=function(){
+        if(input.value!==""){
+            addTaskToArray(input.value);
+            input.value="";
+
+        }
+    };
+      tasksDiv.addEventListener("click",(e)=>{
+    if(e.target.classList.contains("del")){
+          deleteTaskWith(e.target.parentElement.getAttribute("data-id"));
+        e.target.parentElement.remove();
+      
+
+    }
+    //TASK ELEMENT
+    if(e.target.classList.contains("task")){
+        //toggle completed for the task
+        toggleStatusTaskWith(e.target.getAttribute("data-id"))
+        //togle done class
+        e.target.classList.toggle("done");
+    }
+});
+
+
+
+    function addTaskToArray(taskText){
+const task={
+    id: Date.now(),
+    title:taskText,
+    completed:false,
+};
+arrayOfTasks.push(task);
+addElementsToPageFrom(arrayOfTasks);
+addDataToLocalStorageFrom(arrayOfTasks);
+
+
+    } 
+    function addElementsToPageFrom(arrayOfTasks){
+     tasksDiv.innerHTML="";  
+     arrayOfTasks.forEach((task)=>{
+        let div=document.createElement("div");
+        div.className="task";
+        if(task.completed){
+  div.className="task done";
+        }
+        div.setAttribute("data-id",task.id);
+        div.appendChild(document.createTextNode(task.title));
+       let span=document.createElement("span");
+       span.className="del";
+       span.appendChild(document.createTextNode("Delete"))
+       div.appendChild(span);
+       tasksDiv.appendChild(div);
+    
+     } );
+
+
+    }
+function addDataToLocalStorageFrom(arrayOfTasks){
+window.localStorage.setItem("tasks",JSON.stringify(arrayOfTasks));
+}
+function getDataFromLocalStorage(){
+    let data=window.localStorage.getItem("tasks");
+    if(data){
+        let tasks=JSON.parse(data);
+        addElementsToPageFrom(tasks);
+        
+        
+    }
+}
+function deleteTaskWith(taskId){
+
+   arrayOfTasks = arrayOfTasks.filter((task)=>task.id !=taskId);
+addDataToLocalStorageFrom(arrayOfTasks);
+}
+function toggleStatusTaskWith(taskId) {
+  for (let i = 0; i < arrayOfTasks.length; i++) {
+    if (arrayOfTasks[i].id == taskId) {
+      arrayOfTasks[i].completed == false ? (arrayOfTasks[i].completed = true) : (arrayOfTasks[i].completed = false);
+    }
+  }
+  addDataToLocalStorageFrom(arrayOfTasks);
+}
+
+
+  </script>
+</body></html>
